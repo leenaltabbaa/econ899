@@ -6,7 +6,7 @@ Full provenance and citations are in the main `README.md`.
 | File | Source | Description |
 |---|---|---|
 | `server_country_projects.csv` | Server Country, https://servercountry.org/data/downloads/ | One row per US data-centre project (1,048 projects). Raw download. |
-| `fas_regulations_coded.csv` | Federation of American Scientists local data-centre ordinance database, retrieved 2026-10-09 | 42 records for counties with a major announcement, hand-coded by the author. Original FAS columns have a `fas_` prefix. |
+| `fas_regulations_coded.csv` | Federation of American Scientists local data-centre ordinance database, retrieved 2026-10-09 | 42 local data-centre ordinance records from across the United States (13 fall in the 232 sample counties), hand-coded by the author. Original FAS columns have a `fas_` prefix. |
 | `web_search_regulations.csv` | Collected by the author, completed 2026-10-13 | 391 local regulation records found by web search, with source URL, source type and confidence. |
 | `county_search_log.csv` | Collected by the author, completed 2026-10-13 | One row per county searched, with what was searched and found. Documentation only; not read by the code. |
 | `cb_2023_us_county_20m.zip` | U.S. Census Bureau cartographic boundary files, 2023, 1:20,000,000, downloaded 2026-11-13 | County boundaries (shapefile, zipped). Public domain. Used only for Figure A7. |
