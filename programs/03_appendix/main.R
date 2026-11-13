@@ -12,3 +12,4 @@ source(file.path(programs_dir, "03_appendix", "figureA3.R"))  # Figure A3: event
 source(file.path(programs_dir, "03_appendix", "figureA4.R"))  # Figure A4: counties observed by months since announcement
 source(file.path(programs_dir, "03_appendix", "figureA5.R"))  # Figure A5: comparison group for the July 2024 cohort
 source(file.path(programs_dir, "03_appendix", "figureA6.R"))  # Figure A6: two-way fixed effects event study
+source(file.path(programs_dir, "03_appendix", "figureA7.R"))  # Figure A7: map of sample counties
