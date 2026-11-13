@@ -28,6 +28,7 @@ October 2026.
 
 The Server Country data are offered as a public download. The FAS records are taken
 from a publicly shared database. The web-search records were collected by the author.
+The Census Bureau map files are a U.S. government work in the public domain.
 
 ### Summary of Availability
 
@@ -40,6 +41,7 @@ from a publicly shared database. The web-search records were collected by the au
 | Server Country data center projects | `server_country_projects.csv` | `data/raw_data/` | TRUE | Server Country (2026) |
 | FAS local data center ordinance database, coded | `fas_regulations_coded.csv` | `data/raw_data/` | TRUE | FAS (2026) |
 | Web search of local regulation records | `web_search_regulations.csv`, `county_search_log.csv` | `data/raw_data/` | TRUE | Al Tabbaa (2026) |
+| Census cartographic boundary files, counties and states | `cb_2023_us_county_20m.zip`, `cb_2023_us_state_20m.zip` | `data/raw_data/` | TRUE | U.S. Census Bureau (2023) |
 
 ### Details on each Data Source
 
@@ -68,6 +70,13 @@ Datafiles: `data/raw_data/web_search_regulations.csv` (391 records, same columns
 FAS file plus coding columns) and `data/raw_data/county_search_log.csv` (one row per
 county searched; documentation only, not read by the code).
 
+**Census cartographic boundary files.** County and state boundaries for 2023 at
+1:20,000,000 from the U.S. Census Bureau, downloaded on 2026-11-13 from
+https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html.
+Public domain (U.S. government work). Used only to draw Figure A7. The zip files are
+provided as downloaded and read directly by the code.
+Datafiles: `data/raw_data/cb_2023_us_county_20m.zip` and `data/raw_data/cb_2023_us_state_20m.zip`.
+
 ## Dataset list
 
 | Data file | Source | Notes | Provided |
@@ -76,6 +85,8 @@ county searched; documentation only, not read by the code).
 | `data/raw_data/fas_regulations_coded.csv` | FAS | 42 records, hand-coded | Yes |
 | `data/raw_data/web_search_regulations.csv` | Al Tabbaa | 391 records | Yes |
 | `data/raw_data/county_search_log.csv` | Al Tabbaa | Search log, documentation only | Yes |
+| `data/raw_data/cb_2023_us_county_20m.zip` | U.S. Census Bureau | County boundaries, used only for Figure A7 | Yes |
+| `data/raw_data/cb_2023_us_state_20m.zip` | U.S. Census Bureau | State boundaries, used only for Figure A7 | Yes |
 | `data/data_for_analysis/first_major.csv` | Server Country | Each county's first major announcement; made by `11_clean_server_country.R` | No (created by the code) |
 | `data/data_for_analysis/regulations_merged.csv` | FAS, Al Tabbaa | All regulation records assigned to counties; made by `12_merge_regulations.R` | No (created by the code) |
 | `data/data_for_analysis/county_units.csv` | All | One row per county; made by `13_build_panel.R` | No (created by the code) |
@@ -93,6 +104,7 @@ county searched; documentation only, not read by the code).
   - `did` (Callaway and Sant'Anna, 2021)
   - `fixest` (two-way fixed effects, Table A4 and Figure A6)
   - `flextable`, `officer` (Word versions of the tables)
+  - `sf` (map, Figure A7)
   - The program `programs/00_setup.R` installs all of these from CRAN and should be run once. The versions used are listed in `results/session_info.txt` after a run.
 
 ### Controlled Randomness
@@ -184,6 +196,7 @@ The provided code reproduces:
 | Figure A4 | `03_appendix/figureA4.R` | `results/Figure A4 - Counties observed by months since announcement.png` | Counties observed, by months since announcement |
 | Figure A5 | `03_appendix/figureA5.R` | `results/Figure A5 - Comparison group for the July 2024 cohort.png` | Comparison group for the July 2024 cohort, by months since announcement |
 | Figure A6 | `03_appendix/figureA6.R` | `results/Figure A6 - Two-way fixed effects event study.png` | Two-way fixed effects and Callaway-Sant'Anna event studies |
+| Figure A7 | `03_appendix/figureA7.R` | `results/Figure A7 - Map of sample counties.png` | Map of sample counties by regulation status |
 
 ## Use of AI tools
 
@@ -211,6 +224,11 @@ https://docs.google.com/spreadsheets/d/1mxwMW4FuhtPnNWB8WPy9Ls6a4owjdUqPI4wax8Bl
 
 Server Country. 2026. "Data Center Projects [dataset]."
 https://servercountry.org/data/downloads/ (accessed October 1, 2026).
+
+U.S. Census Bureau. 2023. "Cartographic Boundary Files: Counties and States, 1:20,000,000
+(cb_2023_us_county_20m, cb_2023_us_state_20m)."
+https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html
+(accessed November 13, 2026).
 
 Al Tabbaa, Leen. 2026. "Web search of local data center regulation records [dataset]." Collected
 October 2026; provided in this package.
