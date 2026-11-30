@@ -82,7 +82,7 @@ theme_paper <- theme_classic(base_size = 10, base_family = "Times New Roman") +
 col_main <- "#1f4e79"; col_second <- "#c55a11"; col_pre <- "grey55"
 fig_width <- 6.5
 
-# Shared look of the event-study figures (Figure 3 and Figure A3), following the usual
+# Shared look of the event-study figures (Figure 3 and Figure A7), following the usual
 # conventions: event time on the x axis, a line at zero, a dashed line at the
 # announcement, a shaded anticipation window and pointwise-style error bars.
 # `bands` holds one row per panel with its anticipation window and the overall ATT text.

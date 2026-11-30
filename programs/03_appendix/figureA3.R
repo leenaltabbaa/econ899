@@ -1,25 +1,27 @@
-# Figure A3: event studies for every specification in Table 2 and Table A1
-# (95% simultaneous confidence bands).
+# Figure A3: raw share of counties with a data-centre rule in force, by month relative
+# to the county's first major announcement (no comparison group; the mix of counties
+# changes across event months because the panel ends in October 2026).
 #
-# Input:  results/estimates/did_estimates.rds (from 02_analysis/estimates.R)
-# Output: results/Figure A3 - Event studies for all specifications.png
+# Input:  data/data_for_analysis/county_month_panel.csv
+# Output: results/Figure A3 - Raw share with a regulation by months since announcement.png
 
 if (!exists("CONFIG_LOADED")) source("programs/config.R")
 
-saved <- readRDS(file.path(results_dir, "estimates", "did_estimates.rds"))
-fig_data <- bind_rows(lapply(saved$estimates, function(e) {
-  es <- e$dynamic
-  tibble(label = e$spec$label, month = es$egt, att = es$att.egt, se = es$se.egt, crit = es$crit.val.egt)
-})) %>%
-  mutate(lo = att - crit * se, hi = att + crit * se,
-         label = factor(label, levels = saved$specs$label))
-bands <- bind_rows(lapply(saved$estimates, function(e) {
-  tibble(label = e$spec$label, anticipation = e$spec$anticipation,
-         att_text = att_text(e$simple$overall.att, e$simple$overall.se))
-})) %>% mutate(label = factor(label, levels = saved$specs$label))
+panel <- read_csv(file.path(clean_dir, "county_month_panel.csv"), show_col_types = FALSE)
 
-fig <- ggplot(fig_data, aes(month, att)) +
-  event_study_layers(bands) +
-  facet_wrap(~ label, ncol = 2) +
-  labs(title = "Figure A3: Event Studies for the Main Result and Each Robustness Check") + theme_paper
-ggsave(file.path(results_dir, "Figure A3 - Event studies for all specifications.png"), fig, width = fig_width, height = 8.5, dpi = 300)
+fig_data <- panel %>%
+  mutate(event_month = period - first_major_period) %>%
+  filter(event_month >= -12, event_month <= 24) %>%
+  summarise(share = mean(reg_any_any), counties = n(), .by = event_month)
+
+fig <- ggplot(fig_data, aes(event_month, share)) +
+  geom_vline(xintercept = -0.5, linetype = "dashed", colour = "grey40", linewidth = 0.3) +
+  geom_line(colour = col_main, linewidth = 0.6) +
+  geom_point(shape = 21, colour = col_main, fill = "white", size = 1.4, stroke = 0.4) +
+  annotate("text", x = -0.9, y = max(fig_data$share), label = "Announcement", hjust = 1,
+           vjust = 1, size = 2.8, family = "Times New Roman") +
+  scale_x_continuous(breaks = seq(-12, 24, 6)) +
+  scale_y_continuous(labels = function(x) 100 * x, limits = c(0, NA)) +
+  labs(title = "Figure A3: Raw Share of Counties with a Regulation in Force by Months since Announcement", x = "Months since first major announcement",
+       y = "Share of counties with a\nrule in force (%)") + theme_paper
+ggsave(file.path(results_dir, "Figure A3 - Raw share with a regulation by months since announcement.png"), fig, width = fig_width, height = 3.8, dpi = 300)

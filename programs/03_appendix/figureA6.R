@@ -1,55 +1,51 @@
-# Figure A6: two-way fixed effects (TWFE) event study next to the Callaway-Sant'Anna event
-# study (Figure 3), for the main outcome (any data center regulation).
-# TWFE regression on all county-months:
-#   y_ct = sum_e beta_e * 1[month c,t is e months from c's announcement] + county FE + month FE,
-# with one dummy for each month from -12 to 24, the months before -12 and after 24 grouped into
-# one dummy each, and month -4 (the last month before the 3-month anticipation window) and the
-# grouped months before -12 left out as the comparison. Standard errors clustered by county.
-# Both series show 95% pointwise confidence intervals so they can be compared directly.
+# Figure A6: how the comparison group is formed, for one real cohort (the July 2024 cohort).
+# Each bar is all panel counties at a given number of months after July 2024, split into
+# counties that announced earlier (never comparisons), the cohort itself, counties dropped
+# because they announced since then or within the anticipation window, and not-yet-treated
+# comparison counties. Shows why the comparison group shrinks at longer horizons.
 #
-# Input:  data/data_for_analysis/county_month_panel.csv,
-#         results/estimates/did_estimates.rds (from estimates.R)
-# Output: results/Figure A6 - Two-way fixed effects event study.png
+# Input:  data/data_for_analysis/county_units.csv
+# Output: results/Figure A6 - Comparison group for the July 2024 cohort.png
 
 if (!exists("CONFIG_LOADED")) source("programs/config.R")
 
-panel <- read_csv(file.path(clean_dir, "county_month_panel.csv"), show_col_types = FALSE)
-ref <- -main_anticipation - 1
-ev_name <- function(e) ifelse(e < 0, paste0("ev_m", -e), paste0("ev_p", e))
-panel <- panel %>% mutate(rel = pmin(pmax(period - first_major_period, -13), 25))
-keep <- setdiff(-12:25, ref)                     # -13 (all months before -12) and ref left out
-for (e in keep) panel[[ev_name(e)]] <- as.numeric(panel$rel == e)
+units <- read_csv(file.path(clean_dir, "county_units.csv"), show_col_types = FALSE)
+cohort <- (2024 - 2020) * 12 + 7   # July 2024 = period 55 (period 1 = January 2020)
+stopifnot(sum(units$first_major_period == cohort) == 9)
 
-m <- fixest::feols(as.formula(paste("reg_any_any ~", paste(ev_name(keep), collapse = " + "),
-                                    "| unit_id + period")), data = panel, cluster = ~unit_id)
-twfe <- tibble(month = keep, att = unname(coef(m)[ev_name(keep)]),
-               se = unname(fixest::se(m)[ev_name(keep)])) %>%
-  filter(month <= 24) %>%
-  bind_rows(tibble(month = ref, att = 0, se = 0)) %>%
-  mutate(method = "Two-way fixed effects")
-stopifnot(!anyNA(twfe$att))
+# At month e after the cohort's announcement (period t = cohort + e), a county is a comparison
+# if it has not announced by t + anticipation, as in did's not-yet-treated control group
+groups <- c("Announced earlier (left out)", "July 2024 cohort",
+            "Announced since, or within 3 months (dropped)", "Not yet announced (comparison)")
+fig_data <- expand_grid(month = seq(0, 24, 6), g = units$first_major_period) %>%
+  mutate(group = case_when(g < cohort ~ groups[1],
+                           g == cohort ~ groups[2],
+                           g <= cohort + month + main_anticipation ~ groups[3],
+                           TRUE ~ groups[4]),
+         group = factor(group, levels = rev(groups))) %>%
+  count(month, group, .drop = FALSE) %>%
+  mutate(row = factor(paste0("Month ", month, "\n", format(seq(as.Date("2024-07-01"), by = "month", length.out = 25)[month + 1], "%b %Y")),
+                      levels = rev(paste0("Month ", seq(0, 24, 6), "\n",
+                                          format(seq(as.Date("2024-07-01"), by = "month", length.out = 25)[seq(0, 24, 6) + 1], "%b %Y")))))
+controls <- fig_data %>% filter(group == groups[4])
+stopifnot(controls$n == c(190, 162, 116, 38, 0))
 
-es <- readRDS(file.path(results_dir, "estimates", "did_estimates.rds"))$estimates$main$dynamic
-cs <- tibble(month = es$egt, att = es$att.egt, se = es$se.egt, method = "Callaway-Sant'Anna (Figure 3)")
-
-fig_data <- bind_rows(cs, twfe) %>%
-  mutate(lo = att - 1.96 * se, hi = att + 1.96 * se,
-         method = factor(method, levels = c("Callaway-Sant'Anna (Figure 3)", "Two-way fixed effects")),
-         x = month + ifelse(method == "Two-way fixed effects", 0.22, -0.22))
-
-fig <- ggplot(fig_data, aes(x, att, colour = method)) +
-  annotate("rect", xmin = -main_anticipation - 0.5, xmax = -0.5, ymin = -Inf, ymax = Inf, fill = "grey92") +
-  geom_hline(yintercept = 0, colour = "grey40", linewidth = 0.3) +
-  geom_vline(xintercept = -0.5, linetype = "dashed", colour = "grey40", linewidth = 0.3) +
-  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.3, linewidth = 0.3) +
-  geom_point(aes(shape = method), size = 1.3, stroke = 0.4, fill = "white") +
-  scale_colour_manual(values = c(col_main, col_second), name = NULL) +
-  scale_shape_manual(values = c(21, 24), name = NULL) +
-  scale_x_continuous(breaks = seq(-12, 24, 6)) +
-  scale_y_continuous(labels = function(x) 100 * x) +
-  labs(title = "Figure A6: Two-Way Fixed Effects and Callaway-Sant'Anna Event Studies",
-       x = "Months since first major announcement",
-       y = "Effect on chance a regulation\nis in force (percentage points)") +
-  theme_paper
-ggsave(file.path(results_dir, "Figure A6 - Two-way fixed effects event study.png"), fig,
+fig <- ggplot(fig_data, aes(x = n, y = row, fill = group)) +
+  geom_col(width = 0.65, colour = "white", linewidth = 0.2) +
+  geom_text(aes(label = ifelse(n >= 9, n, ""), group = group, colour = group %in% groups[c(2, 4)]),
+            position = position_stack(vjust = 0.5), size = 2.8, family = "Times New Roman",
+            show.legend = FALSE) +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "black")) +
+  geom_text(data = controls, aes(x = nrow(units) + 4, y = row, label = paste(n, "comparison\ncounties")),
+            hjust = 0, size = 2.8, lineheight = 0.9, family = "Times New Roman", inherit.aes = FALSE) +
+  scale_fill_manual(values = setNames(c("grey80", col_main, "#f4c7a1", col_second), groups),
+                    breaks = groups, name = NULL) +
+  scale_x_continuous(limits = c(0, nrow(units) + 45), breaks = seq(0, 200, 50), expand = c(0, 0)) +
+  guides(fill = guide_legend(nrow = 2)) +
+  labs(title = "Figure A6: Comparison Group for the July 2024 Cohort by Months since Announcement",
+       x = "Counties (number)", y = NULL) +
+  theme_paper + theme(panel.grid.major.y = element_blank(),
+                      panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.3),
+                      axis.ticks.y = element_blank())
+ggsave(file.path(results_dir, "Figure A6 - Comparison group for the July 2024 cohort.png"), fig,
        width = fig_width, height = 3.8, dpi = 300)
