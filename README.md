@@ -73,7 +73,7 @@ county searched; documentation only, not read by the code).
 **Census cartographic boundary files.** County and state boundaries for 2023 at
 1:20,000,000 from the U.S. Census Bureau, downloaded on 2026-11-13 from
 https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html.
-Public domain (U.S. government work). Used only to draw Figure A7. The zip files are
+Public domain (U.S. government work). Used only to draw Figure A1. The zip files are
 provided as downloaded and read directly by the code.
 Datafiles: `data/raw_data/cb_2023_us_county_20m.zip` and `data/raw_data/cb_2023_us_state_20m.zip`.
 
@@ -85,8 +85,8 @@ Datafiles: `data/raw_data/cb_2023_us_county_20m.zip` and `data/raw_data/cb_2023_
 | `data/raw_data/fas_regulations_coded.csv` | FAS | 42 records, hand-coded | Yes |
 | `data/raw_data/web_search_regulations.csv` | Al Tabbaa | 391 records | Yes |
 | `data/raw_data/county_search_log.csv` | Al Tabbaa | Search log, documentation only | Yes |
-| `data/raw_data/cb_2023_us_county_20m.zip` | U.S. Census Bureau | County boundaries, used only for Figure A7 | Yes |
-| `data/raw_data/cb_2023_us_state_20m.zip` | U.S. Census Bureau | State boundaries, used only for Figure A7 | Yes |
+| `data/raw_data/cb_2023_us_county_20m.zip` | U.S. Census Bureau | County boundaries, used only for Figure A1 | Yes |
+| `data/raw_data/cb_2023_us_state_20m.zip` | U.S. Census Bureau | State boundaries, used only for Figure A1 | Yes |
 | `data/data_for_analysis/first_major.csv` | Server Country | Each county's first major announcement; made by `11_clean_server_country.R` | No (created by the code) |
 | `data/data_for_analysis/regulations_merged.csv` | FAS, Al Tabbaa | All regulation records assigned to counties; made by `12_merge_regulations.R` | No (created by the code) |
 | `data/data_for_analysis/county_units.csv` | All | One row per county; made by `13_build_panel.R` | No (created by the code) |
@@ -102,9 +102,9 @@ Datafiles: `data/raw_data/cb_2023_us_county_20m.zip` and `data/raw_data/cb_2023_
 - R (code was last run with version 4.6.1)
   - `readr`, `dplyr`, `tidyr`, `stringr`, `ggplot2`, `scales`
   - `did` (Callaway and Sant'Anna, 2021)
-  - `fixest` (two-way fixed effects, Table A4 and Figure A6)
+  - `fixest` (two-way fixed effects, Table A4 and Figure A4)
   - `flextable`, `officer` (Word versions of the tables)
-  - `sf` (map, Figure A7)
+  - `sf` (map, Figure A1)
   - The program `programs/00_setup.R` installs all of these from CRAN and should be run once. The versions used are listed in `results/session_info.txt` after a run.
 
 ### Controlled Randomness
@@ -190,13 +190,13 @@ The provided code reproduces:
 | Table A2 | `03_appendix/tableA2.R` | `results/Table A2 - Regulation records by source and type.csv`, `.txt`, `.docx` | Regulation records by source and type |
 | Table A3 | `03_appendix/tableA3.R` | `results/Table A3 - Counties that regulated before their announcement.csv`, `.txt`, `.docx` | Counties with a regulation before their announcement |
 | Table A4 | `03_appendix/tableA4.R` | `results/Table A4 - Two-way fixed effects.csv`, `.txt`, `.docx` | Two-way fixed effects and Callaway-Sant'Anna estimates |
-| Figure A1 | `03_appendix/figureA1.R` | `results/Figure A1 - Announcements by month.png` | Announcements by month |
-| Figure A2 | `03_appendix/figureA2.R` | `results/Figure A2 - Raw share with a regulation by months since announcement.png` | Raw share with a regulation, by months since announcement |
-| Figure A3 | `03_appendix/figureA3.R` | `results/Figure A3 - Event studies for all specifications.png` | Event studies, all specifications |
-| Figure A4 | `03_appendix/figureA4.R` | `results/Figure A4 - Counties observed by months since announcement.png` | Counties observed, by months since announcement |
-| Figure A5 | `03_appendix/figureA5.R` | `results/Figure A5 - Comparison group for the July 2024 cohort.png` | Comparison group for the July 2024 cohort, by months since announcement |
-| Figure A6 | `03_appendix/figureA6.R` | `results/Figure A6 - Two-way fixed effects event study.png` | Two-way fixed effects and Callaway-Sant'Anna event studies |
-| Figure A7 | `03_appendix/figureA7.R` | `results/Figure A7 - Map of sample counties.png` | Map of sample counties by regulation status |
+| Figure A1 | `03_appendix/figureA1.R` | `results/Figure A1 - Map of sample counties.png` | Map of sample counties by regulation status |
+| Figure A2 | `03_appendix/figureA2.R` | `results/Figure A2 - Announcements by month.png` | Announcements by month |
+| Figure A3 | `03_appendix/figureA3.R` | `results/Figure A3 - Raw share with a regulation by months since announcement.png` | Raw share with a regulation, by months since announcement |
+| Figure A4 | `03_appendix/figureA4.R` | `results/Figure A4 - Two-way fixed effects event study.png` | Two-way fixed effects and Callaway-Sant'Anna event studies |
+| Figure A5 | `03_appendix/figureA5.R` | `results/Figure A5 - Counties observed by months since announcement.png` | Counties observed, by months since announcement |
+| Figure A6 | `03_appendix/figureA6.R` | `results/Figure A6 - Comparison group for the July 2024 cohort.png` | Comparison group for the July 2024 cohort, by months since announcement |
+| Figure A7 | `03_appendix/figureA7.R` | `results/Figure A7 - Event studies for all specifications.png` | Event studies, all specifications |
 
 ## Use of AI tools
 
