@@ -1,4 +1,4 @@
-# README for "Governing the Data Center Boom: Does Data Center Development Reshape Local Institutions?" (Leen Al Tabbaa)
+# README for "Governing the Data Center Boom: Does Data Center Development Affect How Local Governments Respond?" (Leen Al Tabbaa)
 
 ## Overview
 
